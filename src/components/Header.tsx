@@ -28,6 +28,7 @@ export const Header: React.FC = () => {
           <a href="#experiencia-mendoza" className="hover:text-pbc transition-colors py-1">Mendoza</a>
           <a href="#testimonios" className="hover:text-pbc transition-colors py-1">Testimonios</a>
           <a href="#logistica-faq" className="hover:text-pbc transition-colors py-1">Logística</a>
+          <a href="#acompanamiento" className="hover:text-pbc transition-colors py-1">Acompañamiento</a>
         </nav>
 
         {/* Botón CTA Header */}

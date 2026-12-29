@@ -8,6 +8,7 @@ import { QueVasAVivir } from './components/QueVasAVivir';
 import { ExperienciaMendoza } from './components/ExperienciaMendoza';
 import { Testimonios } from './components/Testimonios';
 import { LogisticaTicket } from './components/LogisticaTicket';
+import { AcompanamientoSection } from './features/acompanamiento/AcompanamientoSection';
 import { TypeformLlamado } from './components/TypeformLlamado';
 import { Footer } from './components/Footer';
 
@@ -53,6 +54,9 @@ export const App: React.FC = () => {
 
         {/* 8. Bloque 4: Logística, Boarding Pass 3D Flip & FAQs */}
         <LogisticaTicket />
+
+        {/* 8.5. Espacio de Acompañamiento: Confesiones y Charlas Personales (Firebase) */}
+        <AcompanamientoSection />
 
         {/* 9. Bloque 5: El Llamado Final (Formulario Interactivo Typeform) */}
         <TypeformLlamado />

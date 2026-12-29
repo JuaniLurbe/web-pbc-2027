@@ -1,0 +1,97 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function normalizedEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function staffDoc() {
+      return get(/databases/$(database)/documents/staff_roles/$(normalizedEmail()));
+    }
+
+    function isActiveStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/staff_roles/$(normalizedEmail()))
+        && staffDoc().data.activo == true;
+    }
+
+    function staffRole() {
+      return staffDoc().data.rol;
+    }
+
+    function isAdmin() {
+      return isActiveStaff() && staffRole() == 'admin';
+    }
+
+    function isConsagradoOrAdmin() {
+      return isActiveStaff() && staffRole() in ['consagrado', 'admin'];
+    }
+
+    function isAnyStaff() {
+      return isActiveStaff() && staffRole() in ['consagrado', 'acompanante', 'admin'];
+    }
+
+    // 1. Roles del equipo (indexados por email en minúsculas)
+    //    Cada usuario puede leer SOLO su propio rol; el admin puede leer y administrar todo el equipo.
+    match /staff_roles/{emailId} {
+      allow read: if isSignedIn() && (normalizedEmail() == emailId || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 2. Proyección pública del equipo disponible para elegir en el Typeform
+    //    (Solo contiene nombre, rol y activo; nunca emails ni datos sensibles)
+    match /equipo_publico/{memberId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // 3. Solicitudes de Confesión y Charla Personal
+    match /solicitudes/{solicitudId} {
+      // Crear: cualquier usuario autenticado puede crear su propia solicitud en estado 'pendiente'
+      allow create: if isSignedIn()
+        && request.resource.data.milicianoUid == request.auth.uid
+        && request.resource.data.tipo in ['confesion', 'charla']
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.asignadoA == null
+        && request.resource.data.agenda == null
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 2
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.size() >= 8;
+
+      // Leer:
+      // - El propio miliciano puede ver sus pedidos
+      // - Consagrados y Admins pueden ver Confesiones y Charlas
+      // - Acompañantes pueden ver ÚNICAMENTE Charlas (Confesiones bloqueadas a nivel base de datos)
+      allow read: if isSignedIn() && (
+        resource.data.milicianoUid == request.auth.uid
+        || (resource.data.tipo == 'confesion' && isConsagradoOrAdmin())
+        || (resource.data.tipo == 'charla' && isAnyStaff())
+      );
+
+      // Actualizar:
+      // - El miliciano solo puede cancelar su propio pedido
+      // - Consagrados/Admins pueden actualizar Confesiones y Charlas
+      // - Acompañantes solo pueden actualizar Charlas
+      allow update: if isSignedIn() && (
+        (
+          resource.data.milicianoUid == request.auth.uid
+          && request.resource.data.estado == 'cancelada'
+          && request.resource.data.tipo == resource.data.tipo
+          && request.resource.data.milicianoUid == resource.data.milicianoUid
+        )
+        || (resource.data.tipo == 'confesion' && isConsagradoOrAdmin())
+        || (resource.data.tipo == 'charla' && isAnyStaff())
+      );
+
+      // Eliminar: solo administradores
+      allow delete: if isAdmin();
+    }
+  }
+}
