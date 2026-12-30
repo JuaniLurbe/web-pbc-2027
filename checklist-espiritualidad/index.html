@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0E0D" />
+  <link rel="icon" type="image/png" href="./assets/logo-oficial.png" />
+  <title>Checklist Operativo · Espiritualidad | PBC 2027</title>
+
+  <!-- Tipografías Oficiales PBC 2027 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.cdnfonts.com/css/coolvetica" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pbc: {
+              DEFAULT: '#64D5AB',
+              light: '#89E2C1',
+              soft: '#E6F8F1',
+              dark: '#3AA37C',
+              deep: '#0A0E0D',
+              carbon: '#121917',
+              card: '#17211E',
+              paper: '#F2F7F5',
+              muted: '#8A9993'
+            }
+          },
+          fontFamily: {
+            coolvetica: ['Coolvetica', 'Impact', 'Arial Black', 'sans-serif'],
+            raleway: ['Raleway', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    * { box-sizing: border-box; }
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      font-family: 'Raleway', sans-serif;
+      background: #0A0E0D;
+      color: #F2F7F5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Fondo ambiental PBC */
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(100, 213, 171, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.32;
+    }
+    .ambient-glow {
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(100, 213, 171, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 86% 78%, rgba(58, 163, 124, 0.12) 0%, transparent 45%);
+    }
+
+    /* Glass cards */
+    .pbc-card {
+      background: rgba(23, 33, 30, 0.86);
+      border: 1px solid rgba(100, 213, 171, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .pbc-card-subtle {
+      background: rgba(18, 25, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Checkbox custom */
+    .task-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(100, 213, 171, 0.45);
+      background: rgba(10, 14, 13, 0.65);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 180ms var(--ease-out);
+      margin-top: 1px;
+    }
+    .task-check:hover {
+      border-color: #64D5AB;
+      background: rgba(100, 213, 171, 0.12);
+    }
+    .task-check:checked {
+      background: #64D5AB;
+      border-color: #64D5AB;
+    }
+    .task-check:checked::after {
+      content: '';
+      width: 6px;
+      height: 11px;
+      border: solid #0A0E0D;
+      border-width: 0 2.4px 2.4px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    /* Task row transitions */
+    .task-row {
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+    .task-row.is-done {
+      opacity: 0.62;
+    }
+    .task-row.is-done .task-title {
+      text-decoration: line-through;
+      color: #8A9993;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0A0E0D; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 213, 171, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 213, 171, 0.45); }
+
+    /* Toast */
+    #toast {
+      transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+    #toast.hidden-toast {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+    }
+
+    /* Touch & mobile */
+    button, a, select {
+      touch-action: manipulation;
+    }
+    @media (pointer: coarse) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="selection:bg-pbc selection:text-pbc-deep">
+  <div class="ambient-grid"></div>
+  <div class="ambient-glow"></div>
+
+  <!-- Barra de progreso fija superior -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] bg-white/10 z-50 pointer-events-none">
+    <div id="topProgressBar" class="h-full bg-pbc transition-all duration-300" style="width: 0%"></div>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
+
+    <!-- HEADER -->
+    <header class="flex flex-col gap-5 mb-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <img src="./assets/logo-oficial.png" alt="Logo PBC 2027" class="w-11 h-11 rounded-xl bg-pbc-card p-1 border border-pbc/25 object-contain shrink-0" />
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-pbc bg-pbc/10 border border-pbc/25 px-2.5 py-0.5 rounded-full">PBC 2027 · Espiritualidad</span>
+              <span class="font-mono text-[11px] text-pbc-muted">Mendoza · 15–22 Ene</span>
+            </div>
+            <h1 class="font-coolvetica text-2xl sm:text-4xl tracking-wide text-pbc-paper leading-tight mt-1">
+              Operativo Nehemías · Checklist
+            </h1>
+          </div>
+        </div>
+
+        <!-- Enlaces integrados al proyecto Web PBC -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="../linea-tiempo-espiritual/" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white/5 hover:bg-pbc/15 border border-white/10 hover:border-pbc/40 text-pbc-paper transition">
+            <span>Línea de Tiempo</span>
+            <svg class="w-3.5 h-3.5 text-pbc" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+          </a>
+          <a href="../" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-pbc-muted hover:text-pbc-paper transition">
+            <span>Web PBC</span>
+          </a>
+          <button id="btnCopyResumen" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-pbc text-pbc-deep hover:bg-pbc-light transition shadow-lg shadow-pbc/15">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z"/></svg>
+            <span>Copiar avance</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="pbc-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-pbc-muted uppercase tracking-wider">Progreso Total</span>
+            <span id="kpiPercent" class="font-mono text-sm font-bold text-pbc num">0%</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiDone" class="font-coolvetica text-3xl text-pbc-paper num">0</span>
+            <span id="kpiTotal" class="text-xs text-pbc-muted font-mono num">/ 0 tareas</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+            <div id="kpiBar" class="h-full bg-pbc rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button type="button" onclick="quickFilter('sin-dueno')" class="pbc-card rounded-2xl p-4 text-left hover:border-amber-400/50 transition group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-pbc-muted uppercase tracking-wider">Sin Dueño</span>
+            <span class="text-[11px] font-mono text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full">Asignar</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiUnassigned" class="font-coolvetica text-3xl text-amber-300 num">0</span>
+            <span class="text-xs text-pbc-muted group-hover:text-pbc-paper transition">pendientes →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="switchView('comu')" class="pbc-card rounded-2xl p-4 text-left hover:border-pbc/50 transition group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-pbc-muted uppercase tracking-wider">Pedido a Comu</span>
+            <span class="text-[11px] font-mono text-pbc bg-pbc/15 px-2 py-0.5 rounded-full">Diseño</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiComu" class="font-coolvetica text-3xl text-pbc-paper num">0</span>
+            <span class="text-xs text-pbc-muted group-hover:text-pbc transition">ver paquete →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="quickFilter('criticas')" class="pbc-card rounded-2xl p-4 text-left hover:border-rose-400/50 transition group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-pbc-muted uppercase tracking-wider">Falta Cerrar</span>
+            <span class="text-[11px] font-mono text-rose-300 bg-rose-400/15 px-2 py-0.5 rounded-full">Críticas</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiCritical" class="font-coolvetica text-3xl text-rose-300 num">0</span>
+            <span class="text-xs text-pbc-muted group-hover:text-pbc-paper transition">destrabar →</span>
+          </div>
+        </button>
+      </section>
+    </header>
+
+    <!-- ALERTA 3 DEFINICIONES CLAVE (Colapsable) -->
+    <section class="mb-6">
+      <details class="pbc-card rounded-2xl border-amber-400/30 group" open>
+        <summary class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 cursor-pointer list-none select-none">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.7)] shrink-0"></span>
+            <span class="font-bold text-sm text-pbc-paper">3 definiciones clave para destrabar toda la semana</span>
+            <span class="hidden sm:inline font-mono text-[11px] text-amber-300/90 bg-amber-400/10 px-2 py-0.5 rounded-md">Impacta Días 1, 3, 4 y 7</span>
+          </div>
+          <svg class="w-4 h-4 text-pbc-muted transition-transform duration-200 group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+        </summary>
+        <div class="px-4 sm:px-5 pb-4 pt-1 grid md:grid-cols-3 gap-3 border-t border-white/5">
+          <div class="rounded-xl bg-black/25 border border-white/5 p-3.5">
+            <div class="font-mono text-[11px] text-pbc uppercase tracking-wider mb-1">1 · Grupos 8 → 16</div>
+            <p class="text-xs text-pbc-paper/85 leading-relaxed">Armar <strong>8 grupos base</strong> ya divididos en <strong>subgrupo A y B</strong> (~10 c/u). Así Día 1 y 7 usan 8 grupos, Día 3 (Visio Divina) usa 16, y Día 4 pasa a duplas sin rehacer listas.</p>
+          </div>
+          <div class="rounded-xl bg-black/25 border border-white/5 p-3.5">
+            <div class="font-mono text-[11px] text-amber-300 uppercase tracking-wider mb-1">2 · Maderas 8 vs 16</div>
+            <p class="text-xs text-pbc-paper/85 leading-relaxed">Nehemías usa <strong>8 maderas</strong>, pero Torre de Babel necesita <strong>16</strong>. Reutilizar las 8 (doble faz) + conseguir <strong>8 soportes extra</strong> (maderas o cartón pluma) antes de viajar.</p>
+          </div>
+          <div class="rounded-xl bg-black/25 border border-white/5 p-3.5">
+            <div class="font-mono text-[11px] text-rose-300 uppercase tracking-wider mb-1">3 · Polaroids Día 7</div>
+            <p class="text-xs text-pbc-paper/85 leading-relaxed">Definir ya con Comu si las fotos "ladrillo" se <strong>piden y llevan impresas</strong> desde acá o si se imprimen en Mendoza (requiere impresora + papel + tiempo operativo).</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- NAVEGACIÓN DE VISTAS -->
+    <nav class="flex items-center justify-between gap-3 flex-wrap mb-5">
+      <div class="flex items-center gap-1.5 bg-pbc-carbon/90 p-1.5 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar max-w-full">
+        <button type="button" data-view="dias" class="view-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">Por Día</button>
+        <button type="button" data-view="responsables" class="view-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">Por Responsable</button>
+        <button type="button" data-view="comu" class="view-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">Pedido a Comu</button>
+        <button type="button" data-view="logistica" class="view-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">Compras y Logística</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-pbc/15 hover:bg-pbc/25 text-pbc border border-pbc/35 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span>Nueva tarea</span>
+        </button>
+        <button id="btnReset" type="button" title="Reiniciar checklist al estado inicial" class="inline-flex items-center justify-center p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-pbc-muted hover:text-rose-300 border border-white/10 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- BARRA DE FILTROS (Visible en vista Por Día) -->
+    <section id="filterBar" class="pbc-card-subtle rounded-2xl p-3.5 mb-6 flex flex-col gap-3">
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <!-- Buscador -->
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-pbc-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+          <input id="searchInput" type="search" placeholder="Buscar tarea, material o persona (ej. espada, maderas, misa...)" class="w-full pl-10 pr-4 py-2 rounded-xl bg-pbc-deep/80 border border-white/10 focus:border-pbc/60 focus:outline-none text-xs sm:text-sm text-pbc-paper placeholder:text-pbc-muted/70" />
+        </div>
+
+        <!-- Estado -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-status="all" class="status-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Todas</button>
+          <button type="button" data-status="pending" class="status-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Pendientes</button>
+          <button type="button" data-status="done" class="status-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Hechas</button>
+          <button type="button" data-status="critical" class="status-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Críticas</button>
+        </div>
+      </div>
+
+      <!-- Chips de responsables -->
+      <div id="ownerChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-white/5"></div>
+    </section>
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main id="appContent" class="space-y-5"></main>
+
+    <!-- FOOTER -->
+    <footer class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-pbc-muted">
+      <span>Protagonistas del Bien Común 2027 · Los cambios se guardan automáticamente en este dispositivo.</span>
+      <span class="font-mono text-[11px] text-pbc/80">web-pbc-2027 · /checklist-espiritualidad</span>
+    </footer>
+  </div>
+
+  <!-- MODAL NUEVA TAREA -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="pbc-card rounded-2xl w-full max-w-md p-5 border-pbc/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-coolvetica text-2xl text-pbc-paper tracking-wide">Agregar tarea</h2>
+        <button id="btnCloseAdd" type="button" class="text-pbc-muted hover:text-pbc-paper p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addTaskForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-pbc-muted mb-1">Descripción de la tarea</label>
+          <input id="newTitle" type="text" required placeholder="Ej. Confirmar proyector para la catequesis..." class="w-full px-3.5 py-2.5 rounded-xl bg-pbc-deep border border-white/15 focus:border-pbc focus:outline-none text-sm text-pbc-paper" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-pbc-muted mb-1">Jornada</label>
+            <select id="newDay" class="w-full px-3 py-2.5 rounded-xl bg-pbc-deep border border-white/15 focus:border-pbc focus:outline-none text-sm text-pbc-paper">
+              <option value="general">General</option>
+              <option value="dia1">Día 1</option>
+              <option value="dia2">Día 2</option>
+              <option value="dia3">Día 3</option>
+              <option value="dia4">Día 4</option>
+              <option value="dia5">Día 5</option>
+              <option value="dia6">Día 6</option>
+              <option value="dia7">Día 7</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-pbc-muted mb-1">Responsable</label>
+            <select id="newOwner" class="w-full px-3 py-2.5 rounded-xl bg-pbc-deep border border-white/15 focus:border-pbc focus:outline-none text-sm text-pbc-paper"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-pbc-muted mb-1">Bloque / Momento</label>
+            <input id="newBlock" type="text" placeholder="Ej. Adoración, Misa..." class="w-full px-3 py-2.5 rounded-xl bg-pbc-deep border border-white/15 focus:border-pbc focus:outline-none text-sm text-pbc-paper" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-pbc-muted mb-1">Prioridad</label>
+            <select id="newPriority" class="w-full px-3 py-2.5 rounded-xl bg-pbc-deep border border-white/15 focus:border-pbc focus:outline-none text-sm text-pbc-paper">
+              <option value="normal">Normal</option>
+              <option value="alta">Crítica / Alta</option>
+              <option value="baja">Baja (opcional)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-pbc-muted mb-1">Nota técnica o detalle (opcional)</label>
+          <input id="newNote" type="text" placeholder="Ej. Medidas, cantidad, dónde conseguirlo..." class="w-full px-3.5 py-2.5 rounded-xl bg-pbc-deep border border-white/15 focus:border-pbc focus:outline-none text-sm text-pbc-paper" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelAdd" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-pbc-muted hover:text-pbc-paper bg-white/5">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-pbc text-pbc-deep hover:bg-pbc-light transition">Agregar al checklist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden-toast fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-pbc text-pbc-deep font-bold text-xs sm:text-sm shadow-2xl flex items-center gap-2">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+    <span id="toastMsg">Listo</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pbc2027_checklist_espiritualidad_v1';
+
+    const OWNERS = [
+      'Sin dueño',
+      'Fede',
+      'Juani',
+      'Jacin',
+      'Agus',
+      'Anita',
+      'Lupe',
+      'Mati',
+      'Comu',
+      'Juani / Jacin'
+    ];
+
+    const DAYS_META = [
+      { id: 'general', label: 'GENERAL', title: 'Base operativa y definiciones transversales', badge: 'Previo al viaje', tone: 'pbc' },
+      { id: 'dia1', label: 'DÍA 1', title: 'Catequesis de Nehemías + Espacio previo a Misa', badge: 'Inicio', tone: 'pbc' },
+      { id: 'dia2', label: 'DÍA 2', title: 'Adoración al Santísimo', badge: 'Ambientación fuerte', tone: 'pbc' },
+      { id: 'dia3', label: 'DÍA 3', title: 'Misa + Visio Divina (Torre de Babel) + Mural PBC', badge: '16 grupos', tone: 'pbc' },
+      { id: 'dia4', label: 'DÍA 4', title: 'Virgen de Luján + Reflexión de Nehemías (Familias)', badge: 'Grupos → Duplas', tone: 'pbc' },
+      { id: 'dia5', label: 'DÍA 5', title: 'Misa por Generación + 4.ª Promesa + Enrique Shaw', badge: 'Falta cerrar', tone: 'rose' },
+      { id: 'dia6', label: 'DÍA 6', title: 'Misa con sacerdote del lugar', badge: 'Liturgia', tone: 'pbc' },
+      { id: 'dia7', label: 'DÍA 7', title: 'Reflexión de cierre + Envío (Polaroid ladrillo)', badge: 'Falta cerrar', tone: 'rose' }
+    ];
+
+    const DEFAULT_TASKS = [
+      // GENERAL
+      { id: 'g1', day: 'general', block: 'Diseño y Recursos', title: 'Hacer la estampita de Nehemías con la oración por la Patria', owner: 'Comu', priority: 'alta', comu: true, logistics: 'aca', note: 'Enviar texto definitivo de la oración a Comu e imprimir antes de viajar.', done: false },
+      { id: 'g2', day: 'general', block: 'Bitácora', title: 'Chequear en la bitácora si va a estar la imagen de Nehemías', owner: 'Sin dueño', priority: 'normal', comu: false, logistics: null, note: 'Confirmar antes de mandar a imprenta para no duplicar.', done: false },
+      { id: 'g3', day: 'general', block: 'Coordinación', title: 'Fede le manda a Juani y Jacin la lista definitiva de cosas', owner: 'Fede', priority: 'alta', comu: false, logistics: null, note: 'Destraba las compras y el embalaje.', done: false },
+      { id: 'g4', day: 'general', block: 'Grupos', title: 'Armar los 8 grupos base divididos en subgrupo A y B (~10 c/u)', owner: 'Sin dueño', priority: 'alta', comu: false, logistics: null, note: 'Se reutilizan en Día 1 (8), Día 3 Visio Divina (16), Día 4 (duplas) y Día 7 (8).', done: false },
+
+      // DÍA 1
+      { id: 'd1_1', day: 'dia1', block: 'Catequesis de Nehemías', title: 'Pedirle a Comu que diseñe las imágenes de Nehemías', owner: 'Comu', priority: 'alta', comu: true, logistics: null, note: 'Definir escena y estilo artístico (alta resolución 300 DPI).', done: false },
+      { id: 'd1_2', day: 'dia1', block: 'Catequesis de Nehemías', title: 'Imprimir imagen A3 tipo cuadro de arte de Nehemías como recurso central', owner: 'Juani / Jacin', priority: 'alta', comu: false, logistics: 'aca', note: 'A3 (29,7×42 cm), terminación mate, montado en foamboard 5 mm o bastidor + atril/soporte y embalaje rígido.', done: false },
+      { id: 'd1_3', day: 'dia1', block: 'Catequesis de Nehemías', title: 'Imprimir imágenes de Nehemías tipo ícono en madera (x8) y conseguir velas (x8)', owner: 'Juani / Jacin', priority: 'alta', comu: false, logistics: 'aca', note: 'Prever que estas 8 maderas se reutilizan en el Día 3 para Torre de Babel.', done: false },
+      { id: 'd1_4', day: 'dia1', block: 'Espacio previo a la misa', title: 'Llevar lapiceras y comprar post-it', owner: 'Juani / Jacin', priority: 'normal', comu: false, logistics: 'aca', note: 'Calcular stock también para los propósitos del Día 7.', done: false },
+      { id: 'd1_5', day: 'dia1', block: 'Espacio previo a la misa', title: 'Conseguir una canastita para las intenciones', owner: 'Juani / Jacin', priority: 'normal', comu: false, logistics: 'aca', note: '', done: false },
+      { id: 'd1_6', day: 'dia1', block: 'Espacio previo a la misa', title: 'Preparar imagen del Evangelio con frase', owner: 'Comu', priority: 'alta', comu: true, logistics: 'aca', note: 'Definir cita exacta del Evangelio y tamaño de impresión.', done: false },
+
+      // DÍA 2
+      { id: 'd2_1', day: 'dia2', block: 'Adoración', title: 'Hablar con Mati para coordinar la Adoración', owner: 'Mati', priority: 'alta', comu: false, logistics: null, note: 'Alinear guion, clima, tiempos y espacio.', done: false },
+      { id: 'd2_2', day: 'dia2', block: 'Adoración', title: 'Conseguir espada: pedir a Ruca Cura o buscar la de Pampero', owner: 'Sin dueño', priority: 'alta', comu: false, logistics: 'aca', note: 'Confirmar préstamo y responsable de traslado.', done: false },
+      { id: 'd2_3', day: 'dia2', block: 'Adoración', title: 'Conseguir cartel, telas y velas de barro', owner: 'Juani / Jacin', priority: 'normal', comu: false, logistics: 'aca', note: '', done: false },
+      { id: 'd2_4', day: 'dia2', block: 'Adoración', title: 'Comprar ladrillos allá en destino', owner: 'Juani / Jacin', priority: 'normal', comu: false, logistics: 'alla', note: 'Confirmar cantidad necesaria y corralón cercano.', done: false },
+      { id: 'd2_5', day: 'dia2', block: 'Adoración', title: 'Preparar los cantos de Adoración', owner: 'Sin dueño', priority: 'normal', comu: false, logistics: null, note: 'Coordinar con coro/músicos.', done: false },
+      { id: 'd2_6', day: 'dia2', block: 'Adoración', title: 'Conseguir vasijas para las flores y tela de arpillera', owner: 'Anita', priority: 'normal', comu: false, logistics: 'aca', note: 'Sumar compra de flores frescas allá.', done: false },
+      { id: 'd2_7', day: 'dia2', block: 'Adoración', title: 'Llevar tela clarita para la ambientación', owner: 'Lupe', priority: 'normal', comu: false, logistics: 'aca', note: '', done: false },
+
+      // DÍA 3
+      { id: 'd3_1', day: 'dia3', block: 'Misa', title: 'Modificar las canciones en la guía de Misa (ya está armada)', owner: 'Sin dueño', priority: 'normal', comu: false, logistics: 'aca', note: 'Actualizar archivo final antes de imprimir.', done: false },
+      { id: 'd3_2', day: 'dia3', block: 'Visio Divina – Torre de Babel', title: 'Hablar con los 16 disertantes (8 consagrados + 8 jefes de generación)', owner: 'Sin dueño', priority: 'alta', comu: false, logistics: null, note: 'Grupos de a 10: mismos 8 grupos de catequesis divididos en dos.', done: false },
+      { id: 'd3_3', day: 'dia3', block: 'Visio Divina – Torre de Babel', title: 'Hablar con Comu para la imagen de los grupos y las 16 fotos del cuadro', owner: 'Comu', priority: 'alta', comu: true, logistics: 'aca', note: 'Cuadro de la Torre de Babel al mismo tamaño que las maderas.', done: false },
+      { id: 'd3_4', day: 'dia3', block: 'Visio Divina – Torre de Babel', title: 'Sumar información del cuadro, reflexión y preguntas más específicas', owner: 'Sin dueño', priority: 'alta', comu: false, logistics: null, note: 'Dejar ficha lista para entregar a los 16 disertantes.', done: false },
+      { id: 'd3_5', day: 'dia3', block: 'Visio Divina – Torre de Babel', title: 'Usar maderas de Nehemías (x8) + sumar 8 soportes extra para Torre de Babel (16 total)', owner: 'Juani / Jacin', priority: 'alta', comu: false, logistics: 'aca', note: 'Faltan 8 soportes adicionales para cubrir los 16 grupos.', done: false },
+      { id: 'd3_6', day: 'dia3', block: 'Mural de PBC (No prioridad)', title: 'Terminar de armar el Mural: título, fotos con nombres y frases', owner: 'Comu', priority: 'baja', comu: true, logistics: 'aca', note: 'Opcional si Comu llega con los tiempos.', done: false },
+      { id: 'd3_7', day: 'dia3', block: 'Mural de PBC (No prioridad)', title: 'Imprimir QR del test "Quién sos" para mesas y ubicar mural en pared del comedor', owner: 'Juani / Jacin', priority: 'baja', comu: true, logistics: 'alla', note: 'Llevar cinta que no arruine la pared del comedor.', done: false },
+
+      // DÍA 4
+      { id: 'd4_1', day: 'dia4', block: 'Virgen de Luján', title: 'Preparar la oración a la Virgen de Luján para arrancar el día', owner: 'Anita', priority: 'normal', comu: false, logistics: null, note: '', done: false },
+      { id: 'd4_2', day: 'dia4', block: 'Reflexión Nehemías (Familias)', title: 'Preparar consigna para grupos de lectio y posterior división en duplas', owner: 'Sin dueño', priority: 'normal', comu: false, logistics: null, note: 'Usa los mismos grupos base.', done: false },
+
+      // DÍA 5
+      { id: 'd5_1', day: 'dia5', block: 'Misa por Generación', title: 'Preguntarle a Agus si hizo la Misa por generación con IA y cerrarla', owner: 'Agus', priority: 'alta', comu: false, logistics: null, note: 'Día 5 está marcado como FALTA: revisar y aprobar guion.', done: false },
+      { id: 'd5_2', day: 'dia5', block: '4.ª Promesa', title: 'Preparar la dinámica / texto de la 4.ª promesa', owner: 'Juani', priority: 'alta', comu: false, logistics: null, note: '', done: false },
+      { id: 'd5_3', day: 'dia5', block: 'Oración', title: 'Preparar la oración de Enrique Shaw', owner: 'Agus', priority: 'alta', comu: false, logistics: null, note: '', done: false },
+
+      // DÍA 6
+      { id: 'd6_1', day: 'dia6', block: 'Misa', title: 'Hablar con el cura del lugar para coordinar la Misa', owner: 'Fede', priority: 'alta', comu: false, logistics: 'alla', note: 'Confirmar horario, lugar y elementos litúrgicos.', done: false },
+      { id: 'd6_2', day: 'dia6', block: 'Misa', title: 'Armar guía de misa del Día 6', owner: 'Sin dueño', priority: 'normal', comu: false, logistics: 'aca', note: '', done: false },
+
+      // DÍA 7
+      { id: 'd7_1', day: 'dia7', block: 'Reflexión de Cierre', title: 'Cerrar y redactar la reflexión final (mismos 8 grupos)', owner: 'Sin dueño', priority: 'alta', comu: false, logistics: null, note: 'Quedó pendiente en la última reunión.', done: false },
+      { id: 'd7_2', day: 'dia7', block: 'Envío · Polaroid Ladrillo', title: 'Charlar con Comu por la foto polaroid que simule un ladrillo con la foto de cada uno', owner: 'Comu', priority: 'alta', comu: true, logistics: 'aca', note: 'Definir urgente si las fotos se piden antes o se imprimen en Mendoza.', done: false },
+      { id: 'd7_3', day: 'dia7', block: 'Envío · Polaroid Ladrillo', title: 'Conseguir hilos, brochecitos/cinta y biromes para propósitos atrás de cada foto', owner: 'Juani / Jacin', priority: 'normal', comu: false, logistics: 'aca', note: 'Se cuelgan todas las polaroids en hilos durante el Envío.', done: false }
+    ];
+
+    // Estado de la app
+    let tasks = loadTasks();
+    let currentView = 'dias'; // dias | responsables | comu | logistica
+    let filterOwner = 'Todos';
+    let filterStatus = 'all'; // all | pending | done | critical
+    let searchQuery = '';
+
+    function loadTasks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden-toast');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden-toast'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function ownerBadgeStyle(owner) {
+      if (owner === 'Sin dueño') return 'bg-amber-400/15 text-amber-300 border-amber-400/35';
+      if (owner === 'Comu') return 'bg-pbc/15 text-pbc border-pbc/35';
+      return 'bg-white/8 text-pbc-paper/90 border-white/15';
+    }
+
+    function priorityBadge(p) {
+      if (p === 'alta') return '<span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-400/30">Crítica</span>';
+      if (p === 'baja') return '<span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/5 text-pbc-muted border border-white/10">No prioridad</span>';
+      return '';
+    }
+
+    function updateKPIs() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const unassigned = tasks.filter(t => !t.done && t.owner === 'Sin dueño').length;
+      const comuPending = tasks.filter(t => !t.done && (t.comu || t.owner === 'Comu')).length;
+      const critical = tasks.filter(t => !t.done && t.priority === 'alta').length;
+
+      document.getElementById('kpiDone').textContent = done;
+      document.getElementById('kpiTotal').textContent = `/ ${total} tareas`;
+      document.getElementById('kpiPercent').textContent = `${pct}%`;
+      document.getElementById('kpiBar').style.width = `${pct}%`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+      document.getElementById('kpiUnassigned').textContent = unassigned;
+      document.getElementById('kpiComu').textContent = comuPending;
+      document.getElementById('kpiCritical').textContent = critical;
+    }
+
+    function renderOwnerChips() {
+      const container = document.getElementById('ownerChips');
+      const uniqueOwners = ['Todos', ...OWNERS];
+      container.innerHTML = uniqueOwners.map(o => {
+        const active = filterOwner === o;
+        const count = o === 'Todos'
+          ? tasks.filter(t => !t.done).length
+          : tasks.filter(t => !t.done && t.owner === o).length;
+        return `
+          <button type="button" onclick="setOwnerFilter('${escapeHtml(o)}')"
+            class="px-3 py-1 rounded-full text-xs font-semibold transition whitespace-nowrap border flex items-center gap-1.5 ${
+              active
+                ? 'bg-pbc text-pbc-deep border-pbc font-bold'
+                : 'bg-white/5 text-pbc-muted border-white/10 hover:text-pbc-paper hover:border-white/25'
+            }">
+            <span>${escapeHtml(o)}</span>
+            <span class="font-mono text-[10px] opacity-80 num">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTaskRow(t, showDayTag = false) {
+      const dayMeta = DAYS_META.find(d => d.id === t.day);
+      const ownerOptions = OWNERS.map(o =>
+        `<option value="${escapeHtml(o)}" ${o === t.owner ? 'selected' : ''}>${escapeHtml(o)}</option>`
+      ).join('');
+
+      return `
+        <div class="task-row ${t.done ? 'is-done' : ''} flex items-start gap-3 p-3 sm:p-3.5 rounded-xl bg-black/25 hover:bg-black/35 border border-white/5 hover:border-pbc/25">
+          <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" aria-label="Completar tarea" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              ${showDayTag && dayMeta ? `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-pbc/10 text-pbc border border-pbc/20">${escapeHtml(dayMeta.label)}</span>` : ''}
+              ${t.block ? `<span class="text-[11px] font-semibold text-pbc-muted">${escapeHtml(t.block)}</span>` : ''}
+              ${priorityBadge(t.priority)}
+              ${t.logistics === 'alla' ? '<span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-sky-400/15 text-sky-300 border border-sky-400/30">Resolver allá</span>' : ''}
+            </div>
+            <p class="task-title text-sm font-semibold text-pbc-paper leading-snug">${escapeHtml(t.title)}</p>
+            ${t.note ? `<p class="text-xs text-pbc-muted mt-1 leading-relaxed">${escapeHtml(t.note)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <select onchange="changeOwner('${t.id}', this.value)" title="Cambiar responsable"
+              class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none ${ownerBadgeStyle(t.owner)} bg-pbc-carbon">
+              ${ownerOptions}
+            </select>
+            ${t.custom ? `
+              <button type="button" onclick="deleteTask('${t.id}')" title="Eliminar tarea agregada" class="p-1.5 text-pbc-muted hover:text-rose-400 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function getFilteredTasks() {
+      const q = searchQuery.trim().toLowerCase();
+      return tasks.filter(t => {
+        if (filterOwner !== 'Todos' && t.owner !== filterOwner) return false;
+        if (filterStatus === 'pending' && t.done) return false;
+        if (filterStatus === 'done' && !t.done) return false;
+        if (filterStatus === 'critical' && (t.done || t.priority !== 'alta')) return false;
+        if (q) {
+          const hay = `${t.title} ${t.block} ${t.owner} ${t.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderByDay() {
+      const filtered = getFilteredTasks();
+      if (filtered.length === 0) {
+        return `
+          <div class="pbc-card rounded-2xl p-10 text-center">
+            <p class="font-coolvetica text-2xl text-pbc-paper mb-1">No hay tareas con este filtro</p>
+            <p class="text-xs text-pbc-muted mb-4">Probá limpiar la búsqueda o cambiar el responsable.</p>
+            <button type="button" onclick="clearFilters()" class="px-4 py-2 rounded-xl bg-pbc text-pbc-deep text-xs font-bold">Mostrar todas</button>
+          </div>
+        `;
+      }
+
+      return DAYS_META.map(day => {
+        const dayTasks = filtered.filter(t => t.day === day.id);
+        if (dayTasks.length === 0) return '';
+
+        const allDayTasks = tasks.filter(t => t.day === day.id);
+        const doneCount = allDayTasks.filter(t => t.done).length;
+        const pct = allDayTasks.length ? Math.round((doneCount / allDayTasks.length) * 100) : 0;
+        const isComplete = allDayTasks.length > 0 && doneCount === allDayTasks.length;
+
+        const badgeClass = isComplete
+          ? 'bg-pbc/20 text-pbc border-pbc/40'
+          : day.tone === 'rose'
+            ? 'bg-rose-500/15 text-rose-300 border-rose-400/30'
+            : 'bg-white/5 text-pbc-muted border-white/10';
+
+        // Agrupar por bloque dentro del día
+        const blocks = [...new Set(dayTasks.map(t => t.block || 'General'))];
+
+        return `
+          <article class="pbc-card rounded-2xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-4 border-b border-white/8 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white/[0.02]">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold text-pbc tracking-wider">${day.label}</span>
+                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeClass}">
+                    ${isComplete ? 'Completo ✓' : day.badge}
+                  </span>
+                </div>
+                <h2 class="font-coolvetica text-xl sm:text-2xl text-pbc-paper tracking-wide mt-0.5">${day.title}</h2>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="text-right">
+                  <span class="font-mono text-xs font-bold text-pbc-paper num">${doneCount}/${allDayTasks.length}</span>
+                  <div class="w-24 h-1.5 rounded-full bg-white/10 mt-1 overflow-hidden">
+                    <div class="h-full bg-pbc rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+              ${blocks.map(blockName => {
+                const blockTasks = dayTasks.filter(t => (t.block || 'General') === blockName);
+                return `
+                  <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-pbc/70"></span>
+                      <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-pbc-light/90">${escapeHtml(blockName)}</h3>
+                    </div>
+                    <div class="space-y-2">
+                      ${blockTasks.map(t => renderTaskRow(t, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderByOwner() {
+      const groupedOwners = OWNERS.filter(o => tasks.some(t => t.owner === o));
+      return `
+        <div class="grid md:grid-cols-2 gap-4">
+          ${groupedOwners.map(owner => {
+            const list = tasks.filter(t => t.owner === owner);
+            const done = list.filter(t => t.done).length;
+            const pending = list.length - done;
+            const pct = Math.round((done / list.length) * 100);
+            const isUnassigned = owner === 'Sin dueño';
+
+            return `
+              <section class="pbc-card rounded-2xl overflow-hidden ${isUnassigned ? 'border-amber-400/35' : ''}">
+                <div class="px-4 py-3.5 border-b border-white/8 flex items-center justify-between gap-2 bg-white/[0.02]">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="font-coolvetica text-xl text-pbc-paper tracking-wide">${escapeHtml(owner)}</h2>
+                      <span class="font-mono text-[11px] px-2 py-0.5 rounded-full ${isUnassigned ? 'bg-amber-400/15 text-amber-300' : 'bg-pbc/15 text-pbc'} num">
+                        ${pending} pend.
+                      </span>
+                    </div>
+                    <div class="w-32 h-1 rounded-full bg-white/10 mt-1.5 overflow-hidden">
+                      <div class="h-full ${isUnassigned ? 'bg-amber-400' : 'bg-pbc'} rounded-full" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="copyOwnerTasks('${escapeHtml(owner)}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-pbc/20 text-pbc-paper hover:text-pbc border border-white/10 transition">
+                    Copiar WSP
+                  </button>
+                </div>
+                <div class="p-3.5 space-y-2">
+                  ${list.map(t => renderTaskRow(t, true)).join('')}
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderComuView() {
+      const comuTasks = tasks.filter(t => t.comu || t.owner === 'Comu');
+      const high = comuTasks.filter(t => t.priority !== 'baja');
+      const low = comuTasks.filter(t => t.priority === 'baja');
+
+      return `
+        <section class="pbc-card rounded-2xl p-5 border-pbc/30">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-white/10">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-pbc">Pedido consolidado</span>
+              <h2 class="font-coolvetica text-2xl sm:text-3xl text-pbc-paper mt-0.5">Paquete único para Comu</h2>
+              <p class="text-xs text-pbc-muted mt-1">Todo lo que necesita Diseño/Comunicación ordenado por prioridad para mandar en un solo mensaje.</p>
+            </div>
+            <button type="button" onclick="copyComuMessage()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pbc text-pbc-deep hover:bg-pbc-light font-bold text-xs sm:text-sm transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z"/></svg>
+              <span>Copiar mensaje para WhatsApp</span>
+            </button>
+          </div>
+
+          <div class="space-y-5">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-rose-300 mb-2.5">Prioridad Alta · Necesario antes de viajar</h3>
+              <div class="space-y-2">${high.map(t => renderTaskRow(t, true)).join('')}</div>
+            </div>
+            ${low.length ? `
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-pbc-muted mb-2.5">Prioridad Baja · Si llegan (Mural PBC)</h3>
+                <div class="space-y-2">${low.map(t => renderTaskRow(t, true)).join('')}</div>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLogisticaView() {
+      const aca = tasks.filter(t => t.logistics === 'aca');
+      const alla = tasks.filter(t => t.logistics === 'alla');
+
+      return `
+        <div class="grid lg:grid-cols-2 gap-5">
+          <section class="pbc-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-pbc">Equipaje / Compras previas</span>
+                <h2 class="font-coolvetica text-2xl text-pbc-paper mt-0.5">Llevar resuelto desde acá</h2>
+              </div>
+              <span class="font-mono text-xs text-pbc bg-pbc/15 px-2.5 py-1 rounded-full num">${aca.filter(t => !t.done).length} pend.</span>
+            </div>
+            <div class="space-y-2">
+              ${aca.map(t => renderTaskRow(t, true)).join('')}
+            </div>
+          </section>
+
+          <section class="pbc-card rounded-2xl p-5 border-sky-400/25">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-sky-300">En Mendoza / Lugar</span>
+                <h2 class="font-coolvetica text-2xl text-pbc-paper mt-0.5">Resolver allá en destino</h2>
+              </div>
+              <span class="font-mono text-xs text-sky-300 bg-sky-400/15 px-2.5 py-1 rounded-full num">${alla.filter(t => !t.done).length} pend.</span>
+            </div>
+            <div class="space-y-2">
+              ${alla.map(t => renderTaskRow(t, true)).join('')}
+            </div>
+            <div class="mt-4 p-3.5 rounded-xl bg-sky-400/10 border border-sky-400/20 text-xs text-sky-100/90 leading-relaxed">
+              <strong>Recordatorio extra allá:</strong> sumar compra de <strong>flores frescas</strong> para las vasijas de Anita (Día 2) y verificar lugar de apoyo/luz para el <strong>cuadro A3 de Nehemías</strong> (Día 1).
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateKPIs();
+
+      // Tabs visuales
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.dataset.view === currentView;
+        btn.className = `view-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+          active
+            ? 'bg-pbc text-pbc-deep shadow-md shadow-pbc/20'
+            : 'text-pbc-muted hover:text-pbc-paper hover:bg-white/5'
+        }`;
+      });
+
+      // Filter bar solo en vista por día
+      const filterBar = document.getElementById('filterBar');
+      filterBar.style.display = currentView === 'dias' ? 'flex' : 'none';
+
+      if (currentView === 'dias') {
+        renderOwnerChips();
+        document.querySelectorAll('.status-chip').forEach(btn => {
+          const active = btn.dataset.status === filterStatus;
+          btn.className = `status-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+            active
+              ? 'bg-pbc/20 text-pbc border border-pbc/40'
+              : 'bg-white/5 text-pbc-muted border border-transparent hover:text-pbc-paper'
+          }`;
+        });
+      }
+
+      const content = document.getElementById('appContent');
+      if (currentView === 'dias') content.innerHTML = renderByDay();
+      else if (currentView === 'responsables') content.innerHTML = renderByOwner();
+      else if (currentView === 'comu') content.innerHTML = renderComuView();
+      else if (currentView === 'logistica') content.innerHTML = renderLogisticaView();
+    }
+
+    // Acciones interactivas
+    window.toggleTask = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveTasks();
+      render();
+      if (t.done) showToast('Tarea completada ✓');
+    };
+
+    window.changeOwner = function(id, newOwner) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.owner = newOwner;
+      saveTasks();
+      render();
+      showToast(`Asignada a ${newOwner}`);
+    };
+
+    window.deleteTask = function(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveTasks();
+      render();
+      showToast('Tarea eliminada');
+    };
+
+    window.switchView = function(view) {
+      currentView = view;
+      render();
+    };
+
+    window.setOwnerFilter = function(owner) {
+      filterOwner = owner;
+      render();
+    };
+
+    window.quickFilter = function(mode) {
+      currentView = 'dias';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      if (mode === 'sin-dueno') {
+        filterOwner = 'Sin dueño';
+        filterStatus = 'pending';
+      } else if (mode === 'criticas') {
+        filterOwner = 'Todos';
+        filterStatus = 'critical';
+      }
+      render();
+      document.getElementById('filterBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.clearFilters = function() {
+      filterOwner = 'Todos';
+      filterStatus = 'all';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      render();
+    };
+
+    async function copyToClipboard(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    window.copyComuMessage = function() {
+      const high = tasks.filter(t => (t.comu || t.owner === 'Comu') && t.priority !== 'baja' && !t.done);
+      const low = tasks.filter(t => (t.comu || t.owner === 'Comu') && t.priority === 'baja' && !t.done);
+      let msg = `*Hola equipo de Comu! 👋* Les paso consolidado todo lo que necesitamos para *Espiritualidad (PBC 2027)*:\n\n`;
+      msg += `*🔴 PRIORIDAD ALTA (para imprimir antes de viajar):*\n`;
+      high.forEach((t, i) => {
+        const d = DAYS_META.find(x => x.id === t.day)?.label || '';
+        msg += `${i + 1}. [${d}] ${t.title}${t.note ? ` — _${t.note}_` : ''}\n`;
+      });
+      if (low.length) {
+        msg += `\n*⚪ PRIORIDAD BAJA (si llegan):*\n`;
+        low.forEach((t, i) => {
+          msg += `• ${t.title}\n`;
+        });
+      }
+      msg += `\n¿Nos confirman qué fecha estiman para las prioridades altas y cómo ven lo de las polaroids-ladrillo del Día 7? ¡Gracias mil! 🙌`;
+      copyToClipboard(msg, 'Mensaje para Comu copiado ✓');
+    };
+
+    window.copyOwnerTasks = function(owner) {
+      const list = tasks.filter(t => t.owner === owner && !t.done);
+      if (list.length === 0) {
+        showToast(`${owner} no tiene tareas pendientes 🎉`);
+        return;
+      }
+      let msg = `*Pendientes de Espiritualidad · ${owner} (PBC 2027)*\n\n`;
+      list.forEach(t => {
+        const d = DAYS_META.find(x => x.id === t.day)?.label || '';
+        msg += `⬜ [${d}] ${t.title}${t.note ? ` _(${t.note})_` : ''}\n`;
+      });
+      copyToClipboard(msg, `Tareas de ${owner} copiadas ✓`);
+    };
+
+    function copyResumenGeneral() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const unassigned = tasks.filter(t => !t.done && t.owner === 'Sin dueño');
+
+      let msg = `*📊 Avance Operativo Espiritualidad · PBC 2027*\n`;
+      msg += `Progreso: *${done}/${total} tareas (${pct}%)*\n\n`;
+      DAYS_META.forEach(d => {
+        const dt = tasks.filter(t => t.day === d.id);
+        const dd = dt.filter(t => t.done).length;
+        const icon = dd === dt.length ? '✅' : (d.tone === 'rose' ? '🔴' : '🟡');
+        msg += `${icon} *${d.label}*: ${dd}/${dt.length}\n`;
+      });
+      if (unassigned.length) {
+        msg += `\n⚠️ *Falta asignar responsable (${unassigned.length}):*\n`;
+        unassigned.slice(0, 6).forEach(t => {
+          const dl = DAYS_META.find(x => x.id === t.day)?.label || '';
+          msg += `• [${dl}] ${t.title}\n`;
+        });
+      }
+      copyToClipboard(msg, 'Resumen de avance copiado ✓');
+    }
+
+    // Listeners iniciales
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll('.status-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterStatus = btn.dataset.status;
+        render();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('btnCopyResumen').addEventListener('click', copyResumenGeneral);
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('¿Reiniciar todas las tildes y tareas al estado original?')) {
+        tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+        saveTasks();
+        clearFilters();
+        showToast('Checklist reiniciado');
+      }
+    });
+
+    // Modal nueva tarea
+    const addModal = document.getElementById('addModal');
+    const newOwnerSelect = document.getElementById('newOwner');
+    newOwnerSelect.innerHTML = OWNERS.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+
+    function openAddModal() {
+      addModal.classList.remove('hidden');
+      addModal.classList.add('flex');
+      setTimeout(() => document.getElementById('newTitle').focus(), 50);
+    }
+    function closeAddModal() {
+      addModal.classList.add('hidden');
+      addModal.classList.remove('flex');
+      document.getElementById('addTaskForm').reset();
+    }
+
+    document.getElementById('btnOpenAdd').addEventListener('click', openAddModal);
+    document.getElementById('btnCloseAdd').addEventListener('click', closeAddModal);
+    document.getElementById('btnCancelAdd').addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => { if (e.target === addModal) closeAddModal(); });
+
+    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('newTitle').value.trim();
+      if (!title) return;
+      const day = document.getElementById('newDay').value;
+      const owner = document.getElementById('newOwner').value;
+      const block = document.getElementById('newBlock').value.trim() || 'General';
+      const priority = document.getElementById('newPriority').value;
+      const note = document.getElementById('newNote').value.trim();
+
+      tasks.push({
+        id: 'custom_' + Date.now(),
+        day,
+        block,
+        title,
+        owner,
+        priority,
+        comu: owner === 'Comu',
+        logistics: null,
+        note,
+        done: false,
+        custom: true
+      });
+      saveTasks();
+      closeAddModal();
+      render();
+      showToast('Tarea agregada ✓');
+    });
+
+    // Render inicial
+    render();
+  </script>
+</body>
+</html>

@@ -33,6 +33,36 @@ function copyDashboardsPlugin(): Plugin {
         path.join(distRoot, 'dia-5-nacion'),
         new Set(['README.md', 'directorio-dia5.md'])
       )
+      copyDirRecursive(
+        path.resolve(__dirname, 'cambios-presupuesto'),
+        path.join(distRoot, 'cambios-presupuesto'),
+        new Set(['README.md'])
+      )
+      copyDirRecursive(
+        path.resolve(__dirname, 'mensaje-campamento'),
+        path.join(distRoot, 'mensaje-campamento'),
+        new Set(['README.md'])
+      )
+      copyDirRecursive(
+        path.resolve(__dirname, 'presupuesto-sin-rafting'),
+        path.join(distRoot, 'presupuesto-sin-rafting'),
+        new Set(['README.md'])
+      )
+      copyDirRecursive(
+        path.resolve(__dirname, 'avances-campamento'),
+        path.join(distRoot, 'avances-campamento'),
+        new Set(['README.md'])
+      )
+      copyDirRecursive(
+        path.resolve(__dirname, 'linea-tiempo-espiritual'),
+        path.join(distRoot, 'linea-tiempo-espiritual'),
+        new Set(['README.md'])
+      )
+      copyDirRecursive(
+        path.resolve(__dirname, 'checklist-espiritualidad'),
+        path.join(distRoot, 'checklist-espiritualidad'),
+        new Set(['README.md'])
+      )
     }
   }
 }

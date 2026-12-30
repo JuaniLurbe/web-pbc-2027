@@ -9,6 +9,36 @@
       "source": "/dia-5-nacion",
       "destination": "/dia-5-nacion/",
       "permanent": false
+    },
+    {
+      "source": "/cambios-presupuesto",
+      "destination": "/cambios-presupuesto/",
+      "permanent": false
+    },
+    {
+      "source": "/mensaje-campamento",
+      "destination": "/mensaje-campamento/",
+      "permanent": false
+    },
+    {
+      "source": "/presupuesto-sin-rafting",
+      "destination": "/presupuesto-sin-rafting/",
+      "permanent": false
+    },
+    {
+      "source": "/avances-campamento",
+      "destination": "/avances-campamento/",
+      "permanent": false
+    },
+    {
+      "source": "/linea-tiempo-espiritual",
+      "destination": "/linea-tiempo-espiritual/",
+      "permanent": false
+    },
+    {
+      "source": "/checklist-espiritualidad",
+      "destination": "/checklist-espiritualidad/",
+      "permanent": false
     }
   ],
   "headers": [
